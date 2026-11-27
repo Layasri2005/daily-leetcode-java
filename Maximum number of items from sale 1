@@ -1,0 +1,95 @@
+import java.util.*;
+
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+
+        int n = items.length;
+
+        int[] value = new int[n];
+
+        // Step 1: Calculate the value of each item
+        for (int i = 0; i < n; i++) {
+
+            value[i] = 1;
+
+            for (int j = 0; j < n; j++) {
+
+                if (i != j && items[j][0] % items[i][0] == 0) {
+                    value[i]++;
+                }
+            }
+        }
+
+        // Step 2: Group items according to their prices
+        List<Integer>[] groups = new ArrayList[1501];
+
+        for (int i = 1; i <= 1500; i++) {
+            groups[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < n; i++) {
+            groups[items[i][1]].add(i);
+        }
+
+        // Step 3: Initialize DP
+        int INF = -1000000000;
+
+        int[] dp = new int[budget + 1];
+
+        Arrays.fill(dp, INF);
+        dp[0] = 0;
+
+        int ans = 0;
+
+        // Step 4: Process prices in descending order
+        for (int p = 1500; p >= 1; p--) {
+
+            if (groups[p].isEmpty()) {
+                continue;
+            }
+
+            int[] any = dp.clone();
+
+            int[] selected = new int[budget + 1];
+
+            Arrays.fill(selected, INF);
+
+            // Step 5: Process items having the same price
+            for (int idx : groups[p]) {
+
+                int v = value[idx];
+
+                for (int b = budget; b >= p; b--) {
+
+                    if (any[b - p] != INF) {
+
+                        selected[b] = Math.max(
+                            selected[b],
+                            any[b - p] + v
+                        );
+
+                        any[b] = Math.max(
+                            any[b],
+                            any[b - p] + v
+                        );
+                    }
+                }
+            }
+
+            // Step 6: Calculate maximum total items
+            for (int b = 0; b <= budget; b++) {
+
+                if (selected[b] != INF) {
+
+                    int total = selected[b] + (budget - b) / p;
+
+                    ans = Math.max(ans, total);
+                }
+            }
+
+            dp = any;
+        }
+
+        return ans;
+    }
+}
