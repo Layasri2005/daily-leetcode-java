@@ -1,0 +1,72 @@
+import java.util.*;
+
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+
+        int n = items.length;
+
+        int[] freq = new int[n + 1];
+
+        int minPrice = Integer.MAX_VALUE;
+
+        // Count frequency of factors
+        for (int[] item : items) {
+            freq[item[0]]++;
+
+            minPrice = Math.min(minPrice, item[1]);
+        }
+
+        // Count items having divisible factors
+        int[] count = new int[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+
+            for (int j = i; j <= n; j += i) {
+                count[i] += freq[j];
+            }
+        }
+
+        // Store profitable opportunities
+        long[][] arr = new long[n][2];
+
+        int k = 0;
+
+        for (int[] item : items) {
+
+            int factor = item[0];
+            int price = item[1];
+
+            if (price < 2L * minPrice && count[factor] > 1) {
+
+                arr[k][0] = price;
+                arr[k][1] = count[factor] - 1;
+
+                k++;
+            }
+        }
+
+        // Sort by price
+        Arrays.sort(arr, 0, k,
+            (a, b) -> Long.compare(a[0], b[0]));
+
+        long ans = 0;
+
+        // Buy profitable items
+        for (int i = 0; i < k; i++) {
+
+            long price = arr[i][0];
+            long available = arr[i][1];
+
+            long buy = Math.min(available, budget / price);
+
+            ans += buy * 2;
+
+            budget -= buy * price;
+        }
+
+        // Buy cheapest items with remaining budget
+        ans += budget / minPrice;
+
+        return (int) ans;
+    }
+}
